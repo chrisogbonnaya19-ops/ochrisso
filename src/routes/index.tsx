@@ -1,87 +1,157 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Gauge, Wrench, MessageCircle, Lightbulb } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Search, Sparkles, ShieldCheck, Zap } from "lucide-react";
+import { useState } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
+import { CarCard } from "@/components/CarCard";
+import { cars, brands } from "@/data/cars";
 import heroImg from "@/assets/hero-car.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Chris Machine — Your Trusted Automobile Partner" },
-      { name: "description", content: "Premium automobile services, car information, vehicle inspection, and expert auto consultation from Chris Machine." },
-      { property: "og:title", content: "Chris Machine — Your Trusted Automobile Partner" },
-      { property: "og:description", content: "Premium automobile services, car information, vehicle inspection, and expert auto consultation." },
+      { title: "Chris Machine — Luxury & Modern Cars" },
+      { name: "description", content: "Explore Lexus, Mercedes-Benz, BMW and premium vehicles with detailed specs, prices, and reviews." },
+      { property: "og:title", content: "Chris Machine — Luxury & Modern Cars" },
+      { property: "og:description", content: "Your trusted destination for luxury and modern cars." },
     ],
   }),
   component: Home,
 });
 
-const highlights = [
-  { icon: Gauge, title: "Car Information", desc: "Detailed specs and insights." },
-  { icon: Wrench, title: "Vehicle Inspection", desc: "Thorough pre-purchase checks." },
-  { icon: MessageCircle, title: "Auto Consultation", desc: "Expert advice on demand." },
-  { icon: Lightbulb, title: "Maintenance Tips", desc: "Keep your car in shape." },
-];
+const YEARS = Array.from({ length: 27 }, (_, i) => 2026 - i);
 
 function Home() {
+  const navigate = useNavigate();
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [year, setYear] = useState("");
+  const [price, setPrice] = useState("");
+  const [fuelType, setFuelType] = useState("");
+  const [transmission, setTransmission] = useState("");
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const search: Record<string, string> = {};
+    if (brand) search.brand = brand;
+    if (model) search.model = model;
+    if (year) search.year = year;
+    if (price) search.price = price;
+    if (fuelType) search.fuel = fuelType;
+    if (transmission) search.trans = transmission;
+    navigate({ to: "/cars", search });
+  };
+
+  const featured = cars.slice(0, 3);
+
   return (
     <SiteLayout>
-      <section className="relative h-[calc(100vh-4rem)] min-h-[600px] w-full overflow-hidden">
-        <img
-          src={heroImg}
-          alt="Luxury black sports car"
-          width={1920}
-          height={1080}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-background/30" />
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-        <div className="relative h-full max-w-7xl mx-auto px-6 flex items-center">
-          <div className="max-w-2xl">
-            <div className="inline-block px-3 py-1 mb-6 border border-primary/40 text-primary text-xs uppercase tracking-widest rounded">
-              Premium Automotive
+      {/* Hero */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={heroImg} alt="" className="w-full h-full object-cover opacity-30 dark:opacity-25" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
+        </div>
+        <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-16 md:pt-28 md:pb-24">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 rounded-full border border-border bg-card text-xs font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-primary" /> Premium automotive marketplace
             </div>
-            <h1 className="text-5xl sm:text-7xl md:text-8xl font-display leading-none mb-6">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl mb-6 leading-[1.05]">
               Welcome to <span className="text-primary">Chris Machine</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-lg">
-              Your Trusted Automobile Partner.
+            <p className="text-base md:text-lg text-muted-foreground max-w-2xl mb-10">
+              Your trusted destination for luxury and modern cars. Explore the latest Lexus, Mercedes-Benz, BMW, and other premium vehicles with detailed specifications, prices, features, and reviews.
             </p>
-            <Link to="/contact" className="btn-primary">
-              Contact Us <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
+
+          {/* Search & filters */}
+          <form onSubmit={submit} className="card-elev p-5 md:p-6 grid gap-3 md:grid-cols-3 lg:grid-cols-6">
+            <Select label="Brand" value={brand} onChange={setBrand} options={["", ...brands.map(b => b.name)]} />
+            <input
+              placeholder="Model"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              className="h-11 px-3 rounded-lg border border-border bg-background text-sm focus:outline-none focus:border-primary"
+            />
+            <Select label="Year" value={year} onChange={setYear} options={["", ...YEARS.map(String)]} />
+            <Select label="Max Price" value={price} onChange={setPrice} options={["", "50000", "80000", "100000", "150000"]} formatOption={(v) => v ? `Up to $${Number(v).toLocaleString()}` : "Any price"} />
+            <Select label="Fuel" value={fuelType} onChange={setFuelType} options={["", "Petrol", "Diesel", "Hybrid", "Electric"]} />
+            <div className="grid grid-cols-[1fr_auto] gap-2 md:col-span-1 lg:col-span-1">
+              <Select label="Trans." value={transmission} onChange={setTransmission} options={["", "Automatic", "Manual", "CVT"]} />
+            </div>
+            <button type="submit" className="btn-primary md:col-span-3 lg:col-span-6 h-11">
+              <Search className="w-4 h-4" /> Search Cars
+            </button>
+          </form>
         </div>
       </section>
 
-      <section className="py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="reveal max-w-2xl mb-16">
-            <p className="text-primary text-sm uppercase tracking-widest mb-3">What We Offer</p>
-            <h2 className="text-4xl md:text-5xl font-display">Built for drivers who demand more.</h2>
+      {/* Featured */}
+      <section className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+        <div className="reveal flex flex-wrap items-end justify-between gap-4 mb-10">
+          <div>
+            <p className="text-primary text-xs font-semibold uppercase tracking-widest mb-2">Featured</p>
+            <h2 className="text-3xl md:text-4xl">Hand-picked premium vehicles</h2>
           </div>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {highlights.map((h, i) => (
-              <div
-                key={h.title}
-                className="reveal group p-8 bg-card border border-border rounded-lg hover:border-primary transition-all hover:-translate-y-1"
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
-                <h.icon className="w-10 h-10 text-primary mb-6 group-hover:scale-110 transition-transform" />
-                <h3 className="text-xl mb-2">{h.title}</h3>
-                <p className="text-sm text-muted-foreground">{h.desc}</p>
-              </div>
+          <Link to="/cars" className="btn-outline">View all cars <ArrowRight className="w-4 h-4" /></Link>
+        </div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((c) => <CarCard key={c.id} car={c} />)}
+        </div>
+      </section>
+
+      {/* Brands */}
+      <section className="border-y border-border bg-card/50">
+        <div className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+          <div className="reveal text-center mb-12">
+            <p className="text-primary text-xs font-semibold uppercase tracking-widest mb-2">Brands</p>
+            <h2 className="text-3xl md:text-4xl">The marques we love</h2>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-3">
+            {brands.map((b) => (
+              <Link key={b.name} to="/cars" search={{ brand: b.name }} className="card-elev reveal p-8 text-center">
+                <div className="w-16 h-16 mx-auto mb-4 grid place-items-center rounded-2xl bg-primary/10 text-primary font-display text-3xl">
+                  {b.logo}
+                </div>
+                <h3 className="text-xl mb-1">{b.name}</h3>
+                <p className="text-sm text-muted-foreground">{b.tagline}</p>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-24 px-6 bg-card border-y border-border">
-        <div className="reveal max-w-3xl mx-auto text-center">
-          <h2 className="text-4xl md:text-6xl font-display mb-6">Drive with <span className="text-primary">confidence</span>.</h2>
-          <p className="text-muted-foreground mb-10 text-lg">Whether you're buying, maintaining, or simply curious, Chris Machine has you covered.</p>
-          <Link to="/services" className="btn-outline">Explore Services</Link>
+      {/* Why */}
+      <section className="max-w-7xl mx-auto px-6 py-16 md:py-20">
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            { icon: ShieldCheck, title: "Verified specs", desc: "Every vehicle is reviewed against manufacturer data." },
+            { icon: Zap, title: "Instant comparison", desc: "Stack any two or more cars side-by-side in seconds." },
+            { icon: Sparkles, title: "Expert reviews", desc: "Honest, in-depth opinions from passionate drivers." },
+          ].map((f, i) => (
+            <div key={f.title} className="reveal p-8 rounded-xl border border-border" style={{ animationDelay: `${i * 0.08}s` }}>
+              <f.icon className="w-8 h-8 text-primary mb-4" />
+              <h3 className="text-lg mb-2">{f.title}</h3>
+              <p className="text-sm text-muted-foreground">{f.desc}</p>
+            </div>
+          ))}
         </div>
       </section>
     </SiteLayout>
+  );
+}
+
+function Select({ label, value, onChange, options, formatOption }: { label: string; value: string; onChange: (v: string) => void; options: string[]; formatOption?: (v: string) => string }) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={label}
+      className="h-11 px-3 rounded-lg border border-border bg-background text-sm focus:outline-none focus:border-primary"
+    >
+      {options.map((o) => (
+        <option key={o} value={o}>{o === "" ? `Any ${label.toLowerCase()}` : (formatOption ? formatOption(o) : o)}</option>
+      ))}
+    </select>
   );
 }
