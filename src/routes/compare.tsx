@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus, X } from "lucide-react";
 import { useMemo } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
-import { cars } from "@/data/cars";
+import { cars, type Car } from "@/data/cars";
 
 type Search = { ids?: string };
 
@@ -23,21 +23,24 @@ function Compare() {
   const { ids } = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  const selectedIds = useMemo(() => (ids ? ids.split(",").filter(Boolean) : []), [ids]);
-  const selected = selectedIds.map((id) => cars.find((c) => c.id === id)).filter(Boolean) as typeof cars;
+  const selectedIds = useMemo<string[]>(() => (ids ? ids.split(",").filter(Boolean) : []), [ids]);
+  const selected: Car[] = selectedIds
+    .map((id) => cars.find((c) => c.id === id))
+    .filter((c): c is Car => Boolean(c));
 
   const add = (id: string) => {
     if (selectedIds.includes(id)) return;
     navigate({ search: { ids: [...selectedIds, id].join(",") } });
   };
   const remove = (id: string) => {
-    const next = selectedIds.filter((x) => x !== id);
+    const next = selectedIds.filter((x: string) => x !== id);
     navigate({ search: next.length ? { ids: next.join(",") } : {} });
   };
 
+
   const available = cars.filter((c) => !selectedIds.includes(c.id));
 
-  const rows: { label: string; get: (c: typeof cars[number]) => string | number }[] = [
+  const rows: { label: string; get: (c: Car) => string | number }[] = [
     { label: "Price", get: (c) => `$${c.price.toLocaleString()}` },
     { label: "Year", get: (c) => c.year },
     { label: "Engine", get: (c) => c.engine },

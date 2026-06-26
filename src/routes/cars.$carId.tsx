@@ -1,13 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Star, Plus } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
-import { cars } from "@/data/cars";
+import { cars, type Car } from "@/data/cars";
 
 export const Route = createFileRoute("/cars/$carId")({
   loader: ({ params }) => {
     const car = cars.find((c) => c.id === params.carId);
     if (!car) throw notFound();
-    return { car };
+    return { car: car as Car };
   },
   head: ({ loaderData }) => ({
     meta: loaderData ? [
