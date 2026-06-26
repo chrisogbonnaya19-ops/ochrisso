@@ -30,7 +30,7 @@ export const Route = createFileRoute("/cars/$carId")({
 });
 
 function CarDetail() {
-  const { car } = Route.useLoaderData();
+  const { car } = Route.useLoaderData() as { car: Car };
 
   const specs: [string, string | number][] = [
     ["Engine", car.engine],
